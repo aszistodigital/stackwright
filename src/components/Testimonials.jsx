@@ -56,7 +56,7 @@ function Avatar({ initials, size = 52 }) {
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontFamily: "'Cormorant Garamond', serif",
       fontSize: size * 0.38, fontWeight: 600,
-      color: 'var(--accent-rose)',
+      color: 'var(--accent-ink)',
       letterSpacing: '0.02em',
     }}>
       {initials}
@@ -67,6 +67,8 @@ function Avatar({ initials, size = 52 }) {
 function ArrowBtn({ onClick, disabled, dir }) {
   return (
     <button
+      type="button"
+      aria-label={dir === 'prev' ? 'Previous testimonial' : 'Next testimonial'}
       onClick={onClick}
       disabled={disabled}
       style={{
@@ -184,29 +186,6 @@ export default function Testimonials() {
                 </svg>
                 Upwork Profile
               </a>
-              <a
-                href="https://drive.google.com/drive/folders/1ixxwln8jrgDbadr2MzF8p-Gx5CBli_XS?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                  padding: '0.55rem 1.1rem',
-                  background: 'var(--accent)',
-                  fontSize: '0.72rem', fontWeight: 600,
-                  letterSpacing: '0.08em', textTransform: 'uppercase',
-                  color: '#fff', textDecoration: 'none',
-                  fontFamily: 'Outfit, sans-serif',
-                  transition: 'background 0.2s',
-                  flexShrink: 0,
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-h)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'var(--accent)'}
-              >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                </svg>
-                Work Samples
-              </a>
             </div>
           </div>
 
@@ -282,6 +261,9 @@ export default function Testimonials() {
               {testimonials.map((_, i) => (
                 <button
                   key={i}
+                  type="button"
+                  className="testi-dot"
+                  aria-label={`Show testimonial ${i + 1} of ${testimonials.length}`}
                   onClick={() => goTo(i)}
                   style={{
                     width: i === index ? 20 : 6,

@@ -45,7 +45,7 @@ export default function CredentialsBar() {
   const stats = [
     { value: c6,   suffix: '',    label: 'Years in the work' },
     { value: c30,  suffix: '+',   label: 'Businesses supported' },
-    { value: c405, suffix: 'K',   label: 'Single campaign result', prefix: '$' },
+    { value: c405, suffix: 'K',   label: 'Campaign revenue in 12 months', prefix: '$' },
     { value: c20,  suffix: '',    label: 'Largest team managed' },
   ];
 

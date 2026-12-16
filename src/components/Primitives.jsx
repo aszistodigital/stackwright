@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight } from './Icons';
 
-export const SectionLabel = ({ children, style = {}, className = '' }) => (
-  <div className={className} style={{
-    fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.18em',
-    textTransform: 'uppercase', color: 'var(--accent-rose)',
-    marginBottom: '1.5rem', ...style,
-  }}>
-    {children}
-  </div>
+export const SectionLabel = ({ children, style, className = '' }) => (
+  <div className={`sec-label ${className}`} style={style}>{children}</div>
 );
 
 export const CTAButton = ({ href = '#contact', children, large = false }) => {

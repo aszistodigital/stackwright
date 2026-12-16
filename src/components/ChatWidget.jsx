@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { CloseIcon, SendIcon } from './Icons';
-import { GROQ_API_KEY, SYSTEM_PROMPT } from '../constants/groq';
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [showGreeting, setShowGreeting] = useState(true);
+  const [showGreeting, setShowGreeting] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -15,6 +14,7 @@ export default function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const touched = useRef(false);
 
   useEffect(() => {
     if (bottomRef.current) bottomRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -24,7 +24,21 @@ export default function ChatWidget() {
     if (open && inputRef.current) setTimeout(() => inputRef.current?.focus(), 120);
   }, [open]);
 
+  useEffect(() => {
+    if (window.innerWidth < 768) return;
+    // Say hello once they have settled in and scrolled on, so it never covers the hero.
+    let waited = false, done = false;
+    const greet = () => {
+      if (done || !waited || touched.current || window.scrollY < window.innerHeight * 0.7) return;
+      done = true; setShowGreeting(true);
+    };
+    const t = setTimeout(() => { waited = true; greet(); }, 9000);
+    window.addEventListener('scroll', greet, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener('scroll', greet); };
+  }, []);
+
   const handleOpen = () => {
+    touched.current = true;
     setOpen(v => !v);
     setShowGreeting(false);
   };
@@ -37,24 +51,16 @@ export default function ChatWidget() {
     setInput('');
     setLoading(true);
     try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages, userMsg],
-          temperature: 0.65,
-          max_tokens: 600,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [...messages, userMsg] }),
       });
       if (!res.ok) throw new Error(`API error ${res.status}`);
-      const data = await res.json();
-      setMessages(prev => [...prev, { role: 'assistant', content: data.choices[0].message.content }]);
+      const { reply } = await res.json();
+      setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Something went wrong on my end. Try refreshing and asking again.' }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "I can't answer right now. You can still book a call with Trixie using the button at the top of the page." }]);
     } finally {
       setLoading(false);
     }
@@ -82,7 +88,7 @@ export default function ChatWidget() {
         <div style={{ padding: '1.1rem 1.25rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-warm)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <div style={{ width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: '2px solid var(--accent-rose)' }}>
-              <img src="/trixie.png" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 15%' }} />
+              <img src="/trixie-avatar.jpg" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 50%' }} />
             </div>
             <div>
               <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.05rem', fontWeight: 600, color: 'var(--ink)', lineHeight: 1.2 }}>StackBot</div>
@@ -163,7 +169,7 @@ export default function ChatWidget() {
           animation: 'greet-in 0.38s cubic-bezier(0.16,1,0.3,1) both',
         }}>
           <div style={{ position: 'absolute', top: -22, right: 18, width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', border: '2.5px solid #fff', boxShadow: '0 2px 10px rgba(139,58,27,0.25)' }}>
-            <img src="/trixie.png" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 15%' }} />
+            <img src="/trixie-avatar.jpg" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 50%' }} />
           </div>
           <button onClick={() => setShowGreeting(false)} style={{ position: 'absolute', top: 8, right: 8, background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--ink-3)', padding: 2, display: 'flex', transition: 'color 0.2s' }}
             onMouseEnter={e => e.currentTarget.style.color = 'var(--ink)'}
@@ -202,7 +208,7 @@ export default function ChatWidget() {
             <CloseIcon />
           </div>
         ) : (
-          <img src="/trixie.png" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 15%' }} />
+          <img src="/trixie-avatar.jpg" alt="Trixie" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 50%' }} />
         )}
       </button>
     </>

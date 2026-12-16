@@ -5,7 +5,7 @@ import Hero from './components/Hero';
 import Problem from './components/Problem';
 import HowIWork from './components/HowIWork';
 import Services from './components/Services';
-import CaseStudies from './components/CaseStudies';
+import Work from './components/Work';
 import AutomationSection from './components/AutomationSection';
 import Testimonials from './components/Testimonials';
 import FitSection from './components/FitSection';
@@ -42,11 +42,11 @@ export default function App() {
       <Nav />
       <Hero />
       <Problem />
+      <AutomationSection />
       <HowIWork />
       <Services />
-      <AutomationSection />
+      <Work />
       <Testimonials />
-      {/* <CaseStudies /> */}
       <FitSection />
       <CredentialsBar />
       <CTASection />

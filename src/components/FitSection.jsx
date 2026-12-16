@@ -8,6 +8,7 @@ const goodFit = [
   'You want a strategic partner, not an employee.',
   'You can make a decision when a decision needs to be made.',
   'You are willing to stop bypassing the system once it is built.',
+  'You want AI with an owner and guardrails, not another subscription.',
   'You want to grow the agency, not just survive the next busy season.',
 ];
 
@@ -15,7 +16,8 @@ const notFit = [
   'You say "just copy me on everything" as a default.',
   'Your priorities shift by mood rather than strategy.',
   'You want relief before you have made any actual decisions.',
-  'You are looking for time-tracker oversight.',
+  'You want to watch hours instead of results.',
+  'You want AI to replace judgment instead of supporting it.',
   'You want the operator to act as a visionary for decisions that are yours to make.',
   'You are not ready to let go at the level you say you want to.',
 ];
@@ -40,17 +42,17 @@ export default function FitSection() {
 
         <div className="fit-grid" style={{ display: 'grid' }}>
           <div className={r('d2')} style={{ padding: 'clamp(2rem,4vw,3rem)', border: '1px solid var(--border)', borderTop: '3px solid var(--accent-rose)', background: 'var(--bg)' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink)', marginBottom: '2rem' }}>Right fit</div>
+            <h3 className="fit-title">Right fit</h3>
             {goodFit.map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', paddingBottom: i < goodFit.length - 1 ? '1.1rem' : 0, marginBottom: i < goodFit.length - 1 ? '1.1rem' : 0, borderBottom: i < goodFit.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                <Check size={16} strokeWidth={2} style={{ color: 'var(--accent-rose)', flexShrink: 0, marginTop: '0.15rem' }} />
+                <Check size={16} strokeWidth={2} style={{ color: 'var(--accent-ink)', flexShrink: 0, marginTop: '0.15rem' }} />
                 <span style={{ fontSize: '0.9rem', lineHeight: 1.65, color: 'var(--ink-2)' }}>{item}</span>
               </div>
             ))}
           </div>
 
           <div className={r('d3')} style={{ padding: 'clamp(2rem,4vw,3rem)', border: '1px solid var(--border)', borderTop: '3px solid var(--border-2)', background: 'var(--bg-warm)' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-3)', marginBottom: '2rem' }}>Not a fit</div>
+            <h3 className="fit-title">Not a fit</h3>
             {notFit.map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', paddingBottom: i < notFit.length - 1 ? '1.1rem' : 0, marginBottom: i < notFit.length - 1 ? '1.1rem' : 0, borderBottom: i < notFit.length - 1 ? '1px solid var(--border)' : 'none' }}>
                 <XIcon size={16} strokeWidth={2} style={{ color: 'var(--ink-3)', flexShrink: 0, marginTop: '0.15rem' }} />

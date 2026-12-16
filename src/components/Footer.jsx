@@ -15,7 +15,7 @@ export default function Footer() {
             STACKWRIGHT SOLUTIONS
           </div>
           <div style={{ fontSize: '0.7rem', letterSpacing: '0.08em', color: 'rgba(237,209,204,0.45)', marginTop: 6, lineHeight: 1.5 }}>
-            Trixie Shane Maningding. Fractional COO for founder-led agencies.
+            Trixie Shane Maningding. Fractional Chief AI Officer and Ops &amp; Marketing Lead for founder-led agencies.
           </div>
         </div>
         <div style={{ fontSize: '0.7rem', color: 'rgba(237,209,204,0.35)', letterSpacing: '0.06em' }}>

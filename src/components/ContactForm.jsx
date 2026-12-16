@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 const ADMIN_TRIGGER = 'Admin support / task delegation';
 
 const QUALIFIER_OPTS = [
+  'AI strategy, agents & automation',
   'Strategic operations & leadership support',
   'Team and people management',
   'Systems, processes & client communications',
@@ -89,10 +90,10 @@ export default function ContactForm() {
     const labeled = {
       'What are you primarily looking for?': answers.qualifier,
       'What brought you here?': answers.q1,
-      'What would you hand off to a fractional COO right away?': answers.q2,
+      'What would you hand off to a fractional lead right away?': answers.q2,
       'When you tried to delegate in the past, what got in the way?': answers.q3,
       'How quickly do priorities typically shift?': answers.q4,
-      'Have you worked with an operator, OBM, or COO before?': answers.q5,
+      'Have you worked with a fractional lead, operator, OBM, or COO before?': answers.q5,
       'If yes — what happened?': answers.q5_detail,
       "What's your timeline?": answers.q6,
       'How did you find me?': answers.q7,
@@ -239,7 +240,7 @@ export default function ContactForm() {
     const canBack = isQ && step > 1;
     const canNext = isQ && canContinue();
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', display: 'flex', flexDirection: 'column', fontFamily: 'Outfit, sans-serif', color: 'var(--bg)' }}>
+      <div style={{ '--ink-3': '#B3A09A', minHeight: '100vh', background: 'var(--bg-dark)', display: 'flex', flexDirection: 'column', fontFamily: 'Outfit, sans-serif', color: 'var(--bg)' }}>
         {showExitPrompt && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(28,13,8,0.72)', backdropFilter: 'blur(4px)' }}
             onClick={() => setShowExitPrompt(false)}
@@ -417,7 +418,7 @@ export default function ContactForm() {
       }
       case 2: return <>
         <span style={label}>Question {stepNum} of {TOTAL}</span>
-        <h2 style={question}>What would you hand off to a fractional COO right away?</h2>
+        <h2 style={question}>What would you hand off to a fractional lead right away?</h2>
         <p style={hint}>List whatever comes to mind first — no need to edit yourself.</p>
         <textarea ref={inputRef} rows={5}
           value={answers.q2 || ''}
@@ -455,7 +456,7 @@ export default function ContactForm() {
       </>;
       case 5: return <>
         <span style={label}>Question {stepNum} of {TOTAL}</span>
-        <h2 style={question}>Have you worked with an operator, OBM, or COO before?</h2>
+        <h2 style={question}>Have you worked with a fractional lead, operator, OBM, or COO before?</h2>
         <p style={hint}></p>
         <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem' }}>
           {['No', 'Yes'].map(opt => (
