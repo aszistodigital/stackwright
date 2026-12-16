@@ -35,6 +35,8 @@ export default function ContactForm() {
   const [answers, setAnswers] = useState({});
   const [hoveredOpt, setHoveredOpt] = useState(null);
   const [pulsingOpt, setPulsingOpt] = useState(null);
+  const [status, setStatus] = useState('idle');   // idle, sending or failed
+  const sending = useRef(false);                  // blocks a second send before React re-renders
   const inputRef = useRef(null);
 
   const goTo = (next) => {
@@ -69,8 +71,8 @@ export default function ContactForm() {
   const advance = () => {
     if (!canContinue()) return;
     if (typeof step === 'number') {
-      if (step === TOTAL) submitToFormspree();
-      goTo(step < TOTAL ? step + 1 : 'thankyou');
+      if (step === TOTAL) send();
+      else goTo(step + 1);
     }
   };
 
@@ -84,6 +86,23 @@ export default function ContactForm() {
       setStep(fromStep < TOTAL ? fromStep + 1 : 'thankyou');
       setVisible(true);
     }, 300);
+  };
+
+  // The thank-you page only shows once the message has really been accepted.
+  const send = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    setStatus('sending');
+    try {
+      const res = await submitToFormspree();
+      if (!res.ok) throw new Error(`Form service answered ${res.status}`);
+      setStatus('idle');
+      goTo('thankyou');
+    } catch {
+      setStatus('failed');
+    } finally {
+      sending.current = false;
+    }
   };
 
   const submitToFormspree = () => {
@@ -102,10 +121,11 @@ export default function ContactForm() {
       'Email': answers.email,
     };
     const payload = Object.fromEntries(Object.entries(labeled).filter(([, v]) => v));
-    fetch('https://formspree.io/f/mzdyvpzb', {
+    return fetch('https://formspree.io/f/mzdyvpzb', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000),
     });
   };
 
@@ -116,6 +136,8 @@ export default function ContactForm() {
   };
 
   const back = () => {
+    if (sending.current) return;
+    setStatus('idle');
     if (step === 1 || step === 'admin-block') goTo('qualifier');
     else if (typeof step === 'number' && step > 1) goTo(step - 1);
   };
@@ -127,7 +149,7 @@ export default function ContactForm() {
   const goHome = () => { window.location.hash = ''; };
 
   const handleBackToSite = () => {
-    if (hasAnyInput()) setShowExitPrompt(true);
+    if (step !== 'thankyou' && hasAnyInput()) setShowExitPrompt(true);
     else goHome();
   };
 
@@ -237,8 +259,9 @@ export default function ContactForm() {
 
   const shell = (children, showProgress = false) => {
     const isQ = typeof step === 'number';
-    const canBack = isQ && step > 1;
-    const canNext = isQ && canContinue();
+    const busy = status === 'sending';
+    const canBack = isQ && step > 1 && !busy;
+    const canNext = isQ && canContinue() && !busy;
     return (
       <div style={{ '--ink-3': '#B3A09A', minHeight: '100vh', background: 'var(--bg-dark)', display: 'flex', flexDirection: 'column', fontFamily: 'Outfit, sans-serif', color: 'var(--bg)' }}>
         {showExitPrompt && (
@@ -539,10 +562,18 @@ export default function ContactForm() {
         <p style={hint}>I'll reach out here once I've reviewed what you shared.</p>
         <input ref={inputRef} type="email"
           value={answers.email || ''}
-          onChange={e => setA('email', e.target.value)}
+          onChange={e => { setA('email', e.target.value); if (status === 'failed') setStatus('idle'); }}
           placeholder="your@email.com"
+          readOnly={status === 'sending'}
           style={{ ...fieldBase, marginBottom: '2rem' }}
         />
+        <div role="alert">
+          {status === 'failed' && (
+            <p style={{ margin: '0 0 1.75rem', padding: '0.85rem 1.1rem', borderLeft: '2px solid #F0564C', background: 'rgba(240,86,76,0.1)', fontSize: '0.95rem', lineHeight: 1.6, color: 'var(--bg)' }}>
+              Your message didn't send. Your answers are still here, so please check your connection and email address, then try again.
+            </p>
+          )}
+        </div>
       </>;
       default: return null;
     }
@@ -555,8 +586,8 @@ export default function ContactForm() {
     <div style={wrap}>
       {renderQ()}
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-        <button onClick={advance} disabled={!canContinue()} style={continueBtn(canContinue())}>
-          {stepNum === TOTAL ? 'Submit' : 'Continue'} →
+        <button onClick={advance} disabled={!canContinue()} aria-busy={status === 'sending'} style={{ ...continueBtn(canContinue()), ...(status === 'sending' && { opacity: 0.65, cursor: 'progress' }) }}>
+          {stepNum < TOTAL ? 'Continue →' : { idle: 'Submit →', sending: 'Sending…', failed: 'Try again →' }[status]}
         </button>
         {isOptional && (
           <button onClick={skip} style={skipBtn}>Skip</button>

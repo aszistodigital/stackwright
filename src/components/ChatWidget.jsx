@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { CloseIcon, SendIcon } from './Icons';
+import RichText from './RichText';
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -113,9 +114,9 @@ export default function ChatWidget() {
                 color: msg.role === 'user' ? '#fff' : 'var(--ink)',
                 border: msg.role === 'user' ? 'none' : '1px solid var(--border)',
                 fontSize: '0.85rem', lineHeight: 1.65,
-                whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                whiteSpace: msg.role === 'user' ? 'pre-wrap' : 'normal', overflowWrap: 'anywhere',
               }}>
-                {msg.content}
+                {msg.role === 'user' ? msg.content : <RichText text={msg.content} />}
               </div>
             </div>
           ))}
